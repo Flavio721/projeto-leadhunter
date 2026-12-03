@@ -2,21 +2,29 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AppLayout } from './components/layout/AppLayout'
 import LoginPage from './pages/Login/LoginPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
+import RegisterPage from './pages/Register/RegisterPage'
+import DashboardPage from './pages/Dashboard/DashboardPage'
+import ProspectingPage from './pages/Prospecting/ProspectingPage'
+import CompaniesPage from './pages/Companies/CompaniesPage'
+import CompanyDetailsPage from './pages/Companies/CompanyDetailsPage'
+import AuditsPage from './pages/Audits/AuditsPage'
+import CrmPage from './pages/CRM/CrmPage'
+import SettingsPage from './pages/Settings/SettingsPage'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<PlaceholderPage title="Dashboard" />} />
-          <Route path="/prospecting" element={<PlaceholderPage title="Prospecção" />} />
-          <Route path="/companies" element={<PlaceholderPage title="Empresas" />} />
-          <Route path="/companies/:id" element={<PlaceholderPage title="Detalhes da empresa" />} />
-          <Route path="/audits" element={<PlaceholderPage title="Auditorias" />} />
-          <Route path="/crm" element={<PlaceholderPage title="CRM" />} />
-          <Route path="/settings" element={<PlaceholderPage title="Configurações" />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/prospecting" element={<ProspectingPage />} />
+          <Route path="/companies" element={<CompaniesPage />} />
+          <Route path="/companies/:id" element={<CompanyDetailsPage />} />
+          <Route path="/audits" element={<AuditsPage />} />
+          <Route path="/crm" element={<CrmPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -6,5 +6,6 @@ import { createCompanySchema } from "./company.schema";
 
 export const companyRoutes = Router();
 companyRoutes.get("/", asyncHandler(companyController.list));
+companyRoutes.get("/:id", asyncHandler(companyController.get));
 companyRoutes.post("/", validate(createCompanySchema), asyncHandler(companyController.create));
 

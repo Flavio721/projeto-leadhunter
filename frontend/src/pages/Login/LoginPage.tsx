@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { loginSchema, type LoginFormValues } from '../../schemas/auth'
 import { useAuth } from '../../contexts/AuthContext'
@@ -19,6 +19,7 @@ export default function LoginPage() {
   })
 
   const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? '/dashboard'
+  const registered = (location.state as { registered?: boolean } | null)?.registered
   if (isAuthenticated) return <Navigate to={from} replace />
 
   const onSubmit = async (values: LoginFormValues) => {
@@ -42,6 +43,7 @@ export default function LoginPage() {
           <p className="text-sm text-muted">Acesse sua conta administrativa</p>
         </div>
 
+        {registered && <p role="status" className="mb-4 rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-success">Cadastro realizado! Entre com suas credenciais.</p>}
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div>
             <label htmlFor="email" className="mb-1.5 block text-sm font-medium">E-mail</label>
@@ -75,6 +77,7 @@ export default function LoginPage() {
             {isSubmitting && <Loader2 size={16} className="animate-spin" />} Entrar
           </button>
         </form>
+        <p className="mt-6 text-center text-sm text-muted">Ainda não tem conta? <Link to="/register" className="text-primary hover:underline">Cadastre-se</Link></p>
       </div>
     </main>
   )

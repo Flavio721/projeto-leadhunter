@@ -1,0 +1,44 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { companyService } from '../services/companyService'
+import { dashboardService } from '../services/dashboardService'
+import { auditService } from '../services/auditService'
+import { crmService } from '../services/crmService'
+import { prospectingService } from '../services/prospectingService'
+import type { AuditFilters, CompanyFilters, ContactInput, DealStatus, FoundCompany, ProspectingQuery } from '../types/domain'
+
+export const useDashboard = () => useQuery({ queryKey: ['dashboard'], queryFn: dashboardService.get })
+export const useCompanies = (f: CompanyFilters) => useQuery({ queryKey: ['companies', f], queryFn: () => companyService.list(f), placeholderData: keepPreviousData })
+export const useCompany = (id: string) => useQuery({ queryKey: ['company', id], queryFn: () => companyService.get(id) })
+export const useCompanyAudits = (id: string) => useQuery({ queryKey: ['audits', 'company', id], queryFn: () => auditService.listByCompany(id) })
+export const useAllAudits = (f: AuditFilters) => useQuery({ queryKey: ['audits', 'all', f], queryFn: () => auditService.listAll(f), placeholderData: keepPreviousData })
+export const useSearchHistory = () => useQuery({ queryKey: ['searches'], queryFn: prospectingService.history })
+
+function useInvalidate() {
+  const qc = useQueryClient()
+  return () => Promise.all(['companies', 'company', 'dashboard', 'audits', 'searches'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+}
+export const useSearch = () => useMutation({ mutationFn: (q: ProspectingQuery) => prospectingService.search(q) })
+export function useImport() {
+  const inv = useInvalidate()
+  return useMutation({ mutationFn: (v: { searchId: string; companies: FoundCompany[] }) => companyService.import(v.searchId, v.companies), onSuccess: inv })
+}
+export function useRunAudit() {
+  const inv = useInvalidate()
+  return useMutation({ mutationFn: (v: { id: string; url: string }) => auditService.run(v.id, v.url), onSuccess: inv })
+}
+export function useMoveDeal() {
+  const inv = useInvalidate()
+  return useMutation({ mutationFn: (v: { id: string; status: DealStatus; estimatedValue?: number }) => crmService.moveDeal(v.id, v.status, { estimatedValue: v.estimatedValue }), onSuccess: inv })
+}
+export function useAddContact() {
+  const inv = useInvalidate()
+  return useMutation({ mutationFn: (i: ContactInput) => crmService.addContact(i), onSuccess: inv })
+}
+export function useUpdateCompany(id: string) {
+  const inv = useInvalidate()
+  return useMutation({ mutationFn: (d: Parameters<typeof companyService.update>[1]) => companyService.update(id, d), onSuccess: inv })
+}
+export function useDeleteCompany() {
+  const inv = useInvalidate()
+  return useMutation({ mutationFn: (id: string) => companyService.remove(id), onSuccess: inv })
+}

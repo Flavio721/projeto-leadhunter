@@ -1,12 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authService } from '../services/authService'
 import { SESSION_EXPIRED_EVENT, tokenStorage } from '../services/api'
-import type { AuthUser, LoginRequest } from '../types/auth'
+import { AUTH_CONFIG } from '../config/apiRoutes'
+import type { AuthUser, LoginRequest, RegisterRequest } from '../types/auth'
 
 interface AuthContextValue {
   user: AuthUser | null
   isAuthenticated: boolean
   login: (data: LoginRequest) => Promise<void>
+  /** Retorna true se o usuário já ficou logado após o cadastro. */
+  register: (data: RegisterRequest) => Promise<boolean>
   logout: () => void
 }
 
@@ -38,12 +41,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user)
   }, [])
 
+  const register = useCallback(async (data: RegisterRequest) => {
+    const res = await authService.register(data)
+    if (AUTH_CONFIG.autoLoginAfterRegister && res.token && res.user) {
+      tokenStorage.set(res.token)
+      sessionStorage.setItem(USER_KEY, JSON.stringify(res.user))
+      setUser(res.user)
+      return true
+    }
+    return false
+  }, [])
+
   useEffect(() => {
     window.addEventListener(SESSION_EXPIRED_EVENT, logout)
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, logout)
   }, [logout])
 
-  const value = useMemo(() => ({ user, isAuthenticated: !!user, login, logout }), [user, login, logout])
+  const value = useMemo(() => ({ user, isAuthenticated: !!user, login, register, logout }), [user, login, register, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

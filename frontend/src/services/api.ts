@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios'
+import { API_BASE_URL, AUTH_CONFIG } from '../config/apiRoutes'
 
 const TOKEN_KEY = 'leadhunter:token'
 export const tokenStorage = {
@@ -10,7 +11,7 @@ export const tokenStorage = {
 export const SESSION_EXPIRED_EVENT = 'leadhunter:session-expired'
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: API_BASE_URL,
   timeout: 20_000,
 })
 
@@ -23,7 +24,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (r) => r,
   (error: AxiosError<{ message?: string }>) => {
-    if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
+    if (error.response?.status === 401 && !AUTH_CONFIG.publicPaths.some((p) => error.config?.url?.includes(p))) {
       tokenStorage.clear()
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
     }
@@ -36,5 +37,5 @@ export function getErrorMessage(error: unknown): string {
     if (!error.response) return 'Não foi possível conectar ao servidor.'
     return error.response.data?.message ?? `Erro ${error.response.status}. Tente novamente.`
   }
-  return 'Ocorreu um erro inesperado.'
+  return error instanceof Error ? error.message : 'Ocorreu um erro inesperado.'
 }

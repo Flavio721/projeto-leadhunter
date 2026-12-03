@@ -1,11 +1,61 @@
 import { prisma } from "../../config/prisma";
 
+const funnelStatuses = ["new", "qualified", "contacted", "negotiation", "won"] as const;
+
 export const dashboardService = {
   async summary() {
     const [companies, audits, opportunities] = await Promise.all([
-      prisma.company.count(), prisma.audit.count(), prisma.opportunity.count(),
+      prisma.company.findMany({ select: { website: true, industry: true, createdAt: true } }),
+      prisma.audit.findMany({ select: { companyId: true } }),
+      prisma.opportunity.findMany({ select: { status: true, score: true, updatedAt: true } }),
     ]);
-    return { companies, audits, opportunities };
+
+    const auditedCompanyIds = new Set(audits.map((audit) => audit.companyId));
+    const countStatus = (status: string) => opportunities.filter((item) => item.status === status).length;
+    const monthStarts = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date();
+      return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 5 + index, 1));
+    });
+    const monthLabel = (date: Date) => new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" }).format(date);
+    const companiesByMonth = (month: Date) => companies.filter((item) =>
+      item.createdAt >= month && item.createdAt < new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1)),
+    ).length;
+
+    const segmentCounts = new Map<string, number>();
+    for (const company of companies) {
+      const segment = company.industry || "Sem segmento";
+      segmentCounts.set(segment, (segmentCounts.get(segment) ?? 0) + 1);
+    }
+
+    const stageCounts = funnelStatuses.map((status) => ({ status, count: countStatus(status) }));
+
+    return {
+      metrics: {
+        total: companies.length,
+        noSite: companies.filter((company) => !company.website).length,
+        analyzed: auditedCompanyIds.size,
+        highPriority: opportunities.filter((item) => item.score >= 75).length,
+        contacted: countStatus("contacted") + countStatus("negotiation") + countStatus("won"),
+        negotiating: countStatus("negotiation"),
+        won: countStatus("won"),
+      },
+      foundByPeriod: monthStarts.map((month) => ({ label: monthLabel(month), value: companiesByMonth(month) })),
+      bySegment: [...segmentCounts].map(([name, value]) => ({ name, value })),
+      byState: [],
+      dealsEvolution: monthStarts.map((month) => {
+        const nextMonth = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));
+        const updatedThisMonth = opportunities.filter((item) => item.updatedAt >= month && item.updatedAt < nextMonth);
+        return {
+          label: monthLabel(month),
+          negotiation: updatedThisMonth.filter((item) => item.status === "negotiation").length,
+          won: updatedThisMonth.filter((item) => item.status === "won").length,
+        };
+      }),
+      conversion: stageCounts.map(({ status, count }) => ({
+        stage: ({ new: "Novo", qualified: "Qualificado", contacted: "Contatado", negotiation: "Negociação", won: "Conquistado" })[status],
+        value: count,
+      })),
+      activities: [],
+    };
   },
 };
-
