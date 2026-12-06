@@ -8,47 +8,59 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(cuid())
+  id           String   @id @default(cuid())
   name         String
-  email        String    @unique
+  email        String   @unique
   passwordHash String
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
   audits       Audit[]
 }
 
 model Company {
-  id          String   @id @default(cuid())
-  name        String
-  website     String?
-  domain      String?  @unique
-  industry    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  audits      Audit[]
+  id            String        @id @default(cuid())
+  name          String
+  website       String?
+  domain        String?       @unique
+  industry      String?
+  phone         String?
+  email         String?
+  city          String?
+  state         String?
+  address       String?
+  hasWebsite    Boolean?
+  notes         String?
+  performance   Int?
+  seo           Int?
+  accessibility Int?
+  bestPractices Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  audits        Audit[]
   opportunities Opportunity[]
 }
 
 model Audit {
-  id          String   @id @default(cuid())
-  companyId   String
-  userId      String?
-  url         String
-  performance Int?
-  seo         Int?
+  id            String   @id @default(cuid())
+  companyId     String
+  userId        String?
+  url           String
+  performance   Int?
+  seo           Int?
   accessibility Int?
-  createdAt   DateTime @default(now())
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  bestPractices Int?
+  createdAt     DateTime @default(now())
+  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 }
 
 model Opportunity {
-  id          String   @id @default(cuid())
-  companyId   String
-  title       String
-  status      String   @default("new")
-  score       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  id        String   @id @default(cuid())
+  companyId String
+  title     String
+  status    String   @default("new")
+  score     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }

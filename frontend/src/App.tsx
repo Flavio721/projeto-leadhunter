@@ -4,7 +4,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import LoginPage from './pages/Login/LoginPage'
 import RegisterPage from './pages/Register/RegisterPage'
 import DashboardPage from './pages/Dashboard/DashboardPage'
-import ProspectingPage from './pages/Prospecting/ProspectingPage'
+import PdfImportPage from './pages/PdfImport/PdfImportPage'
 import CompaniesPage from './pages/Companies/CompaniesPage'
 import CompanyDetailsPage from './pages/Companies/CompanyDetailsPage'
 import AuditsPage from './pages/Audits/AuditsPage'
@@ -19,7 +19,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/prospecting" element={<ProspectingPage />} />
+          <Route path="/import-pdf" element={<PdfImportPage />} />
           <Route path="/companies" element={<CompaniesPage />} />
           <Route path="/companies/:id" element={<CompanyDetailsPage />} />
           <Route path="/audits" element={<AuditsPage />} />

@@ -1,5 +1,5 @@
 // DADOS DE DEMONSTRAÇÃO — ativos apenas com VITE_USE_DEMO=true. Nunca usar em produção.
-import type { Activity, Audit, AuditFilters, Company, CompanyFilters, ContactInput, DashboardData, DealStatus, FoundCompany, OpportunityLevel, Paginated, ProspectingQuery, ProspectingResult, SearchRecord, SiteStatus } from '../types/domain'
+import type { Activity, Audit, AuditFilters, Company, CompanyFilters, ContactInput, DashboardData, DealStatus, OpportunityLevel, Paginated, SiteStatus } from '../types/domain'
 
 export const isDemo = import.meta.env.VITE_USE_DEMO === 'true'
 const segs = ['Restaurante', 'Clínica odontológica', 'Escritório de advocacia', 'Academia', 'Pet shop', 'Oficina mecânica', 'Imobiliária', 'Salão de beleza']
@@ -42,7 +42,6 @@ const mkAudit = (c: Company, n: number, date: string, d: number): Audit => ({
   recommendations: ['Otimizar imagens e ativar cache', 'Adicionar meta tags e dados estruturados'],
 })
 let audits: Audit[] = companies.filter((c) => c.analyzed).flatMap((c) => [mkAudit(c, 1, '2026-09-15', -8), mkAudit(c, 2, c.lastAuditAt!, 0)])
-let history: SearchRecord[] = [{ id: 'h1', date: '2026-11-20', query: { segment: 'Restaurante', state: 'SP', limit: 50 }, status: 'completed', found: 38, imported: 38 }]
 const wait = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 350))
 const eq = (a: string, b?: string) => !b || a.toLowerCase().includes(b.toLowerCase())
 
@@ -70,15 +69,6 @@ export const demo = {
   audits: (f: AuditFilters) => wait(audits.filter((a) => eq(a.companyName, f.company) && (!f.status || a.status === f.status)
     && (!f.perf || (f.perf === 'low' ? a.performance < 50 : f.perf === 'mid' ? a.performance >= 50 && a.performance < 90 : a.performance >= 90))
     && (!f.from || a.date >= f.from) && (!f.to || a.date <= f.to)).sort((a, b) => b.date.localeCompare(a.date))),
-  search: (q: ProspectingQuery): Promise<ProspectingResult> => {
-    const found: FoundCompany[] = companies.filter((c) => eq(c.segment, q.segment) && c.state === q.state && eq(c.city, q.city)).slice(0, q.limit)
-      .map((c) => ({ name: c.name + ' (resultado demo)', segment: c.segment, city: c.city, state: c.state, website: c.website, cnpj: c.cnpj }))
-    const id = `h${Date.now()}`
-    history = [{ id, date: new Date().toISOString(), query: q, status: found.length ? 'completed' : 'empty', found: found.length, imported: 0 }, ...history]
-    return wait({ searchId: id, found: found.length, companies: found })
-  },
-  import: (searchId: string, n: number) => { history = history.map((h) => (h.id === searchId ? { ...h, imported: n } : h)); return wait({ imported: n }) },
-  history: () => wait(history),
   dashboard: (): Promise<DashboardData> => {
     const n = (s: DealStatus) => companies.filter((c) => c.crmStatus === s).length
     const count = (k: 'segment' | 'state') => Object.entries(companies.reduce<Record<string, number>>((a, c) => ({ ...a, [c[k]]: (a[c[k]] ?? 0) + 1 }), {})).map(([name, value]) => ({ name, value }))

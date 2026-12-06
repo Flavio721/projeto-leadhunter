@@ -47,7 +47,7 @@ export default function CompanyDetailsPage() {
         <>
           <PageHeader title={c.name} description={`${c.segment} · ${c.city}/${c.state}`} actions={<button className={btnGhost} onClick={() => nav('/companies')}>Voltar</button>} />
           <div className="mb-6 flex flex-wrap gap-2">
-            <button className={btnPrimary} disabled={audit.isPending || !c.website} onClick={() => c.website && audit.mutate({ id: c.id, url: c.website })}>{audit.isPending ? <Loader2 size={14} className="animate-spin" /> : <ScanSearch size={14} />}Iniciar auditoria</button>
+            <button className={btnPrimary} disabled={audit.isPending || !c.website} title={!c.website ? 'Adicione o site da empresa antes de realizar os testes' : 'Analisar desempenho, SEO e acessibilidade'} onClick={() => c.website && audit.mutate({ id: c.id, url: c.website })}>{audit.isPending ? <Loader2 size={14} className="animate-spin" /> : <ScanSearch size={14} />}Realizar testes</button>
             <button className={btnGhost} onClick={() => setModal('edit')}><Pencil size={14} />Editar</button>
             <button className={btnGhost} onClick={() => setModal('contact')}><MessageSquarePlus size={14} />Registrar contato</button>
             <button className={btnGhost} onClick={() => setModal('deal')}><Target size={14} />Criar oportunidade comercial</button>
@@ -59,7 +59,7 @@ export default function CompanyDetailsPage() {
             <Section title="Informações gerais">
               <dl className="grid grid-cols-2 gap-4">
                 <Field label="Nome">{c.name}</Field><Field label="CNPJ">{c.cnpj}</Field><Field label="Segmento">{c.segment}</Field><Field label="CNAE">{c.cnae}</Field>
-                <Field label="Cidade">{c.city}</Field><Field label="Estado">{c.state}</Field><Field label="Telefone comercial">{c.phone}</Field><Field label="E-mail comercial">{c.email}</Field>
+                <Field label="Cidade">{c.city}</Field><Field label="Estado">{c.state}</Field><Field label="Endereço">{c.address}</Field><Field label="Telefone comercial">{c.phone}</Field><Field label="E-mail comercial">{c.email}</Field>
                 <Field label="Site">{c.website}</Field>
               </dl>
             </Section>
@@ -69,7 +69,7 @@ export default function CompanyDetailsPage() {
                 <Field label="Última auditoria">{formatDate(c.lastAuditAt)}</Field>
                 <Field label="Acessar site">{c.website && <a href={c.website} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-primary hover:underline">Abrir <ExternalLink size={12} /></a>}</Field>
               </dl>
-              <div className="grid grid-cols-2 gap-3"><AuditScoreCard label="Desempenho" score={c.performance} /><AuditScoreCard label="SEO" score={c.seo} /></div>
+              <div className="grid grid-cols-2 gap-3"><AuditScoreCard label="Desempenho" score={c.performance} /><AuditScoreCard label="SEO" score={c.seo} /><AuditScoreCard label="Acessibilidade" score={c.accessibility} /><AuditScoreCard label="Boas práticas" score={c.bestPractices} /></div>
               <h4 className="mb-1 mt-4 text-xs text-muted">Problemas identificados</h4>
               {c.issues.length ? <ul className="list-inside list-disc text-sm">{c.issues.map((i) => <li key={i}>{i}</li>)}</ul> : <p className="text-sm text-muted">Nenhum problema registrado.</p>}
             </Section>

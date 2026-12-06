@@ -1,13 +1,24 @@
 import { api } from './api'
 import { API_ROUTES } from '../config/apiRoutes'
 import { demo, isDemo } from '../utils/demo'
-import type { Company, CompanyFilters, FoundCompany, Paginated } from '../types/domain'
+import type { Company, CompanyFilters, Paginated, PdfImportResult } from '../types/domain'
 
 interface ApiCompany {
   id: string
   name: string
   website?: string | null
   industry?: string | null
+  phone?: string | null
+  email?: string | null
+  city?: string | null
+  state?: string | null
+  address?: string | null
+  hasWebsite?: boolean | null
+  notes?: string | null
+  performance?: number | null
+  seo?: number | null
+  accessibility?: number | null
+  bestPractices?: number | null
 }
 
 function toCompany(value: ApiCompany): Company {
@@ -15,11 +26,20 @@ function toCompany(value: ApiCompany): Company {
     id: value.id,
     name: value.name,
     segment: value.industry || 'Sem segmento',
-    city: '—',
-    state: '—',
+    city: value.city || '—',
+    state: value.state || '—',
+    address: value.address ?? undefined,
+    phone: value.phone ?? undefined,
+    email: value.email ?? undefined,
     website: value.website ?? null,
-    siteStatus: value.website ? 'ok' : 'none',
-    analyzed: false,
+    hasWebsite: value.hasWebsite ?? (value.website ? true : undefined),
+    siteStatus: value.website || value.hasWebsite === true ? 'ok' : value.hasWebsite === false ? 'none' : 'unknown',
+    analyzed: value.performance != null,
+    performance: value.performance ?? undefined,
+    seo: value.seo ?? undefined,
+    accessibility: value.accessibility ?? undefined,
+    bestPractices: value.bestPractices ?? undefined,
+    notes: value.notes ?? undefined,
     issues: [],
     opportunityScore: 0,
     opportunityLevel: 'low',
@@ -36,7 +56,7 @@ function paginate(items: Company[], filters: CompanyFilters): Paginated<Company>
     (!filters.segment || company.segment.toLowerCase().includes(filters.segment.toLowerCase())) &&
     (!filters.city || company.city.toLowerCase().includes(filters.city.toLowerCase())) &&
     (!filters.state || company.state === filters.state) &&
-    (!filters.hasSite || (filters.hasSite === 'yes') === Boolean(company.website)) &&
+    (!filters.hasSite || company.hasWebsite === (filters.hasSite === 'yes')) &&
     (!filters.analyzed || (filters.analyzed === 'yes') === company.analyzed) &&
     (!filters.level || company.opportunityLevel === filters.level),
   )
@@ -57,9 +77,11 @@ export const companyService = {
     const { data } = await api.get<ApiCompany>(API_ROUTES.companies.detail(id))
     return toCompany(data)
   },
-  async import(searchId: string, companies: FoundCompany[]): Promise<{ imported: number }> {
-    if (isDemo) return demo.import(searchId, companies.length)
-    return (await api.post<{ imported: number }>(API_ROUTES.companies.import, { searchId, companies })).data
+  async importPdf(file: File): Promise<PdfImportResult> {
+    if (isDemo) throw new Error('A importação de PDF exige o modo real. Configure VITE_USE_DEMO=false no frontend.');
+    const body = new FormData()
+    body.append('file', file)
+    return (await api.post<PdfImportResult>(API_ROUTES.companies.importPdf, body)).data
   },
   // ⚠ Rota fora do contrato inicial — ajuste em config/apiRoutes.ts
   async update(id: string, data: Partial<Pick<Company, 'phone' | 'email' | 'website' | 'notes'>>): Promise<Company> {

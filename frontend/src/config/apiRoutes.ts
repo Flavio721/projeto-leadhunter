@@ -17,15 +17,11 @@ export const API_ROUTES = {
     register: '/api/auth/register', // POST  body: { name, email, password }      → user (201; sem token)
   },
   dashboard: '/api/dashboard/summary', // GET                                    → { companies, audits, opportunities }
-  prospecting: {
-    search: '/api/prospecting/search', //    POST  backend ainda não implementa
-    history: '/api/prospecting/searches', // GET backend ainda não implementa
-  },
   companies: {
     list: '/api/companies', // GET
     create: '/api/companies', // POST
     detail: (id: string) => `/api/companies/${id}`, // GET backend ainda não implementa
-    import: '/api/companies/import', // POST backend ainda não implementa
+    importPdf: '/api/companies/import-pdf', // POST multipart/form-data { file: PDF }
     update: (id: string) => `/api/companies/${id}`, // PATCH backend ainda não implementa
     remove: (id: string) => `/api/companies/${id}`, // DELETE backend ainda não implementa
   },

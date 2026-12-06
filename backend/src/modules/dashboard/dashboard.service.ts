@@ -5,7 +5,7 @@ const funnelStatuses = ["new", "qualified", "contacted", "negotiation", "won"] a
 export const dashboardService = {
   async summary() {
     const [companies, audits, opportunities] = await Promise.all([
-      prisma.company.findMany({ select: { website: true, industry: true, createdAt: true } }),
+      prisma.company.findMany({ select: { website: true, hasWebsite: true, industry: true, state: true, createdAt: true } }),
       prisma.audit.findMany({ select: { companyId: true } }),
       prisma.opportunity.findMany({ select: { status: true, score: true, updatedAt: true } }),
     ]);
@@ -32,7 +32,7 @@ export const dashboardService = {
     return {
       metrics: {
         total: companies.length,
-        noSite: companies.filter((company) => !company.website).length,
+        noSite: companies.filter((company) => company.hasWebsite === false).length,
         analyzed: auditedCompanyIds.size,
         highPriority: opportunities.filter((item) => item.score >= 75).length,
         contacted: countStatus("contacted") + countStatus("negotiation") + countStatus("won"),
@@ -41,7 +41,11 @@ export const dashboardService = {
       },
       foundByPeriod: monthStarts.map((month) => ({ label: monthLabel(month), value: companiesByMonth(month) })),
       bySegment: [...segmentCounts].map(([name, value]) => ({ name, value })),
-      byState: [],
+      byState: [...companies.reduce((counts, company) => {
+        if (!company.state) return counts;
+        counts.set(company.state, (counts.get(company.state) ?? 0) + 1);
+        return counts;
+      }, new Map<string, number>())].map(([name, value]) => ({ name, value })),
       dealsEvolution: monthStarts.map((month) => {
         const nextMonth = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));
         const updatedThisMonth = opportunities.filter((item) => item.updatedAt >= month && item.updatedAt < nextMonth);
