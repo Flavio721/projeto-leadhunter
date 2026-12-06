@@ -29,17 +29,16 @@ export default function ProspectingPage() {
 
   return (
     <>
-      <PageHeader title="Prospecção" description="Pesquise empresas na API empresarial e importe os resultados." />
+      <PageHeader title="Prospecção" description="Encontre comércios pelo segmento e localização usando o Google Maps." />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className={`${card} grid gap-4 sm:grid-cols-2 xl:grid-cols-5`}>
         <FormField label="Segmento" htmlFor="segment" error={errors.segment?.message}><input id="segment" className={inputCls} placeholder="Ex.: Restaurante" {...register('segment')} /></FormField>
         <FormField label="Estado" htmlFor="state" error={errors.state?.message}>
           <select id="state" className={inputCls} {...register('state')}><option value="">Selecione</option>{BR_STATES.map((s) => <option key={s}>{s}</option>)}</select>
         </FormField>
         <FormField label="Cidade" htmlFor="city"><input id="city" className={inputCls} {...register('city')} /></FormField>
-        <FormField label="CNAE (opcional)" htmlFor="cnae"><input id="cnae" className={inputCls} {...register('cnae')} /></FormField>
         <FormField label="Máx. de resultados" htmlFor="limit" error={errors.limit?.message}><input id="limit" type="number" className={inputCls} {...register('limit', { valueAsNumber: true })} /></FormField>
         <div className="sm:col-span-2 xl:col-span-5">
-          <button type="submit" className={btnPrimary} disabled={search.isPending}>{search.isPending ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}Pesquisar empresas</button>
+          <button type="submit" className={btnPrimary} disabled={search.isPending}>{search.isPending ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}Pesquisar com Google Maps</button>
         </div>
       </form>
 
@@ -48,13 +47,13 @@ export default function ProspectingPage() {
         {search.isError && <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">{getErrorMessage(search.error)}</p>}
         {importer.isError && <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">{getErrorMessage(importer.error)}</p>}
         {imported != null && <p role="status" className="rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-success">{imported} empresa(s) importada(s) com sucesso.</p>}
-        {result && result.found === 0 && <EmptyState title="Nenhuma empresa encontrada" description="Ajuste os filtros e tente novamente." />}
+        {result && result.found === 0 && <EmptyState title="Nenhuma empresa encontrada" description="Ajuste o segmento ou a localização e tente novamente." />}
         {result && result.found > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between"><h3 className="font-semibold">{result.found} empresa(s) encontrada(s)</h3><button className={btnPrimary} onClick={() => setConfirm(true)}>Importar resultados</button></div>
             <DataTable rows={result.companies} rowKey={(c) => c.name} columns={[
-              { key: 'n', header: 'Empresa', render: (c) => c.name }, { key: 's', header: 'Segmento', render: (c) => c.segment },
-              { key: 'c', header: 'Cidade/UF', render: (c) => `${c.city}/${c.state}` }, { key: 'w', header: 'Site', render: (c) => c.website ?? 'Sem site' },
+              { key: 'n', header: 'Comércio', render: (c) => <div><span>{c.name}</span>{c.mapsUrl && <a className="ml-2 text-primary underline" href={c.mapsUrl} target="_blank" rel="noreferrer">Ver no Maps</a>}</div> }, { key: 's', header: 'Segmento', render: (c) => c.segment },
+              { key: 'c', header: 'Cidade/UF', render: (c) => `${c.city}/${c.state}` }, { key: 'p', header: 'Telefone', render: (c) => c.phone ?? '—' }, { key: 'w', header: 'Site', render: (c) => c.website ? <a className="text-primary underline" href={c.website} target="_blank" rel="noreferrer">Abrir site</a> : 'Sem site' },
             ]} />
           </div>
         )}

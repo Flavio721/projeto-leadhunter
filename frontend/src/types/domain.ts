@@ -25,7 +25,7 @@ export interface Audit {
 }
 export interface AuditFilters { company?: string; status?: AuditStatus | ''; perf?: 'low' | 'mid' | 'high' | ''; from?: string; to?: string }
 export interface ProspectingQuery { segment: string; state: string; city?: string; cnae?: string; limit: number }
-export interface FoundCompany { name: string; cnpj?: string; segment: string; city: string; state: string; website: string | null }
+export interface FoundCompany { name: string; cnpj?: string; segment: string; city: string; state: string; website: string | null; phone?: string; mapsUrl?: string; placeId?: string }
 export interface ProspectingResult { searchId: string; found: number; companies: FoundCompany[] }
 export interface SearchRecord { id: string; date: string; query: ProspectingQuery; status: 'completed' | 'failed' | 'empty'; found: number; imported: number }
 export interface Activity { id: string; text: string; date: string }

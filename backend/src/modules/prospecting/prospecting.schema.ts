@@ -7,7 +7,7 @@ export const searchSchema = z.object({
     state: z.string().trim().length(2).transform((value) => value.toUpperCase()),
     city: z.string().trim().optional(),
     cnae: z.string().trim().optional(),
-    limit: z.coerce.number().int().min(1).max(200).default(50),
+    limit: z.coerce.number().int().min(1).max(60).default(50),
   }),
 });
 
