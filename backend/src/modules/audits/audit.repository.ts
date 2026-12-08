@@ -2,7 +2,10 @@ import { prisma } from "../../config/prisma";
 
 export const auditRepository = {
   async list() {
-    const audits = await prisma.audit.findMany({ include: { company: true }, orderBy: { createdAt: "desc" } });
+    const audits = await prisma.audit.findMany({
+      include: { company: true },
+      orderBy: { createdAt: "desc" },
+    });
     return audits.map((audit) => ({
       ...audit,
       companyName: audit.company.name,
@@ -27,8 +30,14 @@ export const auditRepository = {
   }) {
     const { companyId, userId, url, ...scores } = input;
     return prisma.$transaction(async (tx) => {
-      const audit = await tx.audit.create({ data: { companyId, userId, url, ...scores }, include: { company: true } });
-      await tx.company.update({ where: { id: companyId }, data: { ...scores, hasWebsite: true } });
+      const audit = await tx.audit.create({
+        data: { companyId, userId, url, ...scores },
+        include: { company: true },
+      });
+      await tx.company.update({
+        where: { id: companyId },
+        data: { ...scores, hasWebsite: true },
+      });
       return {
         ...audit,
         companyName: audit.company.name,
@@ -40,4 +49,3 @@ export const auditRepository = {
     });
   },
 };
-
