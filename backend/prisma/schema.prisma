@@ -38,6 +38,17 @@ model Company {
   updatedAt     DateTime      @updatedAt
   audits        Audit[]
   opportunities Opportunity[]
+  folderId      String?
+  folder        CompanyFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+}
+
+model CompanyFolder {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  companies   Company[]
 }
 
 model Audit {

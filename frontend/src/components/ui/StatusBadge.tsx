@@ -9,7 +9,7 @@ type Tone = keyof typeof tones
 export function Badge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>
 }
-const dealTone: Record<DealStatus, Tone> = { new: 'gray', qualified: 'blue', contacted: 'amber', negotiation: 'amber', won: 'green', discarded: 'red' }
+const dealTone: Record<DealStatus, Tone> = { new: 'gray', first_contact: 'blue', responded: 'blue', meeting: 'amber', proposal: 'amber', negotiation: 'amber', won: 'green', discarded: 'red' }
 const siteMap: Record<SiteStatus, [string, Tone]> = { ok: ['Informado', 'green'], slow: ['Lento', 'amber'], offline: ['Fora do ar', 'red'], none: ['Sem site', 'gray'], unknown: ['Não informado', 'gray'] }
 const auditMap: Record<AuditStatus, [string, Tone]> = { completed: ['Concluída', 'green'], running: ['Em andamento', 'blue'], failed: ['Falhou', 'red'] }
 

@@ -1,6 +1,6 @@
 import { prisma } from "../../config/prisma";
 
-const funnelStatuses = ["new", "qualified", "contacted", "negotiation", "won"] as const;
+const funnelStatuses = ["new", "first_contact", "responded", "meeting", "proposal", "negotiation", "won"] as const;
 
 export const dashboardService = {
   async summary() {
@@ -35,7 +35,7 @@ export const dashboardService = {
         noSite: companies.filter((company) => company.hasWebsite === false).length,
         analyzed: auditedCompanyIds.size,
         highPriority: opportunities.filter((item) => item.score >= 75).length,
-        contacted: countStatus("contacted") + countStatus("negotiation") + countStatus("won"),
+        contacted: countStatus("first_contact") + countStatus("responded") + countStatus("meeting") + countStatus("proposal") + countStatus("negotiation") + countStatus("won"),
         negotiating: countStatus("negotiation"),
         won: countStatus("won"),
       },
@@ -56,7 +56,7 @@ export const dashboardService = {
         };
       }),
       conversion: stageCounts.map(({ status, count }) => ({
-        stage: ({ new: "Novo", qualified: "Qualificado", contacted: "Contatado", negotiation: "Negociação", won: "Conquistado" })[status],
+        stage: ({ new: "Novo", first_contact: "Primeira mensagem", responded: "Respondeu", meeting: "Reunião marcada", proposal: "Proposta enviada", negotiation: "Negociação", won: "Venda concluída" })[status],
         value: count,
       })),
       activities: [],

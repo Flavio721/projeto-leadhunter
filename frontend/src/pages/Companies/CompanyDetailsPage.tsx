@@ -92,7 +92,7 @@ export default function CompanyDetailsPage() {
             <ContactForm loading={addContact.isPending} error={addContact.isError ? getErrorMessage(addContact.error) : undefined} onSubmit={(v) => addContact.mutate({ companyId: c.id, ...v }, { onSuccess: close })} />
           </Modal>
           <Modal open={modal === 'edit'} title="Editar informações" onClose={close}><EditForm c={c} onDone={close} /></Modal>
-          <ConfirmationDialog open={modal === 'deal'} title="Criar oportunidade" message="A empresa será movida para a etapa “Qualificado” no CRM." loading={move.isPending} onCancel={close} onConfirm={() => move.mutate({ id: c.id, status: 'qualified' }, { onSuccess: close })} />
+          <ConfirmationDialog open={modal === 'deal'} title="Adicionar ao CRM" message="A empresa será incluída na etapa “Primeira mensagem” do funil." loading={move.isPending} onCancel={close} onConfirm={() => move.mutate({ id: c.id, status: 'first_contact' }, { onSuccess: close })} />
           <ConfirmationDialog open={modal === 'delete'} danger title="Excluir empresa" message={`Excluir “${c.name}” e todo o seu histórico? Esta ação não pode ser desfeita.`} confirmLabel="Excluir" loading={del.isPending} onCancel={close} onConfirm={() => del.mutate(c.id, { onSuccess: () => nav('/companies') })} />
           {del.isError && modal === 'delete' && <p role="alert" className="mt-2 text-sm text-danger">{getErrorMessage(del.error)}</p>}
         </>

@@ -7,6 +7,7 @@ import type { AuditFilters, CompanyFilters, ContactInput, DealStatus } from '../
 
 export const useDashboard = () => useQuery({ queryKey: ['dashboard'], queryFn: dashboardService.get })
 export const useCompanies = (f: CompanyFilters) => useQuery({ queryKey: ['companies', f], queryFn: () => companyService.list(f), placeholderData: keepPreviousData })
+export const useFolders = () => useQuery({ queryKey: ['folders'], queryFn: companyService.folders })
 export const useCompany = (id: string) => useQuery({ queryKey: ['company', id], queryFn: () => companyService.get(id) })
 export const useCompanyAudits = (id: string) => useQuery({ queryKey: ['audits', 'company', id], queryFn: () => auditService.listByCompany(id) })
 export const useAllAudits = (f: AuditFilters) => useQuery({ queryKey: ['audits', 'all', f], queryFn: () => auditService.listAll(f), placeholderData: keepPreviousData })
@@ -38,4 +39,16 @@ export function useUpdateCompany(id: string) {
 export function useDeleteCompany() {
   const inv = useInvalidate()
   return useMutation({ mutationFn: (id: string) => companyService.remove(id), onSuccess: inv })
+}
+export function useSaveFolder() {
+  const inv = useInvalidate(); const qc = useQueryClient()
+  return useMutation({ mutationFn: companyService.saveFolder, onSuccess: async () => { await inv(); await qc.invalidateQueries({ queryKey: ['folders'] }) } })
+}
+export function useDeleteFolder() {
+  const inv = useInvalidate(); const qc = useQueryClient()
+  return useMutation({ mutationFn: companyService.deleteFolder, onSuccess: async () => { await inv(); await qc.invalidateQueries({ queryKey: ['folders'] }) } })
+}
+export function useAssignFolder() {
+  const inv = useInvalidate(); const qc = useQueryClient()
+  return useMutation({ mutationFn: (v: { companyId: string; folderId: string | null }) => companyService.assignFolder(v.companyId, v.folderId), onSuccess: async () => { await inv(); await qc.invalidateQueries({ queryKey: ['folders'] }) } })
 }

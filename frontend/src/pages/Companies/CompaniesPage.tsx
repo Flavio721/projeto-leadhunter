@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useCompanies, useRunAudit } from '../../hooks/queries'
+import { useAssignFolder, useCompanies, useFolders, useRunAudit } from '../../hooks/queries'
 import { useDebounce } from '../../hooks/useDebounce'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { SearchInput } from '../../components/ui/SearchInput'
@@ -27,6 +27,7 @@ export default function CompaniesPage() {
   const set = (p: Partial<CompanyFilters>) => setF((o) => ({ ...o, ...p, page: 1 }))
   const q = useCompanies(filters)
   const audit = useRunAudit()
+  const folders = useFolders(), assign = useAssignFolder()
   return (
     <>
       <PageHeader title="Empresas" description="Gerencie as empresas importadas." />
@@ -39,6 +40,7 @@ export default function CompaniesPage() {
         <FilterDropdown label="Possui site" value={f.hasSite ?? ''} onChange={(v) => set({ hasSite: v as CompanyFilters['hasSite'] })} options={yn} />
         <FilterDropdown label="Analisada" value={f.analyzed ?? ''} onChange={(v) => set({ analyzed: v as CompanyFilters['analyzed'] })} options={yn} />
         <FilterDropdown label="Nível de oportunidade" value={f.level ?? ''} onChange={(v) => set({ level: v as CompanyFilters['level'] })} options={[{ value: 'high', label: 'Alta' }, { value: 'medium', label: 'Média' }, { value: 'low', label: 'Baixa' }]} />
+        <FilterDropdown label="Pasta" value={f.folderId ?? ''} onChange={(v) => set({ folderId: v || undefined })} options={(folders.data ?? []).map((folder) => ({ value: folder.id, label: folder.name }))} />
       </div>
       <QueryBoundary query={q}>
         {(d) => d.items.length === 0 ? <EmptyState title="Nenhuma empresa encontrada" description="Ajuste os filtros ou importe uma lista em PDF." /> : (
@@ -49,6 +51,7 @@ export default function CompaniesPage() {
               { key: 'phone', header: 'Contato', render: (c) => c.phone ?? c.email ?? '—' },
               { key: 'city', header: 'Endereço', render: (c) => c.address ?? (c.city !== '—' ? c.city : '—') }, { key: 'uf', header: 'UF', render: (c) => c.state },
               { key: 'site', header: 'Site', render: (c) => c.website ?? '—' },
+              { key: 'folder', header: 'Pasta', render: (c) => <select aria-label={`Pasta de ${c.name}`} value={c.folderId ?? ''} onClick={(e) => e.stopPropagation()} onChange={(e) => assign.mutate({ companyId: c.id, folderId: e.target.value || null })} className="max-w-40 rounded border border-line bg-surface px-2 py-1 text-sm"><option value="">Sem pasta</option>{(folders.data ?? []).map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select> },
               { key: 'ss', header: 'Situação do site', render: (c) => <StatusBadge kind="site" value={c.siteStatus} /> },
               { key: 'perf', header: 'Desempenho', render: (c) => c.performance != null ? `${c.performance}/100` : 'Não verificado' },
               { key: 'op', header: 'Oportunidade', render: (c) => <OpportunityBadge level={c.opportunityLevel} score={c.opportunityScore} /> },

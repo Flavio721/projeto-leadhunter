@@ -1,4 +1,4 @@
-export type DealStatus = 'new' | 'qualified' | 'contacted' | 'negotiation' | 'won' | 'discarded'
+export type DealStatus = 'new' | 'first_contact' | 'responded' | 'meeting' | 'proposal' | 'negotiation' | 'won' | 'discarded'
 export type SiteStatus = 'ok' | 'slow' | 'offline' | 'none' | 'unknown'
 export type OpportunityLevel = 'high' | 'medium' | 'low'
 export type Channel = 'phone' | 'email' | 'whatsapp' | 'meeting' | 'other'
@@ -11,13 +11,14 @@ export interface Company {
   hasWebsite?: boolean
   analyzed: boolean; lastAuditAt?: string; performance?: number; seo?: number; accessibility?: number; bestPractices?: number; issues: string[]
   opportunityScore: number; opportunityLevel: OpportunityLevel; justifications: string[]; suggestions: string[]
-  crmStatus: DealStatus; estimatedValue?: number; notes?: string; nextActivity?: string; contacts: Contact[]
+  crmStatus: DealStatus; estimatedValue?: number; notes?: string; nextActivity?: string; contacts: Contact[]; folderId?: string | null
 }
+export interface CompanyFolder { id: string; name: string; description?: string | null; companyCount?: number }
 export interface Paginated<T> { items: T[]; total: number; page: number; pageSize: number }
 export interface CompanyFilters {
   name?: string; state?: string; city?: string; segment?: string
   hasSite?: 'yes' | 'no' | ''; analyzed?: 'yes' | 'no' | ''; level?: OpportunityLevel | ''
-  page: number; pageSize: number
+  page: number; pageSize: number; folderId?: string
 }
 export interface Audit {
   id: string; companyId: string; companyName: string; url: string; date: string

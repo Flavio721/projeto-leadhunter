@@ -24,7 +24,9 @@ export const API_ROUTES = {
     importPdf: '/api/companies/import-pdf', // POST multipart/form-data { file: PDF }
     update: (id: string) => `/api/companies/${id}`, // PATCH backend ainda não implementa
     remove: (id: string) => `/api/companies/${id}`, // DELETE backend ainda não implementa
+    folder: (id: string) => `/api/companies/${id}/folder`,
   },
+  folders: { list: '/api/folders', create: '/api/folders', detail: (id: string) => `/api/folders/${id}` },
   audits: {
     listAll: '/api/audits', // GET e POST { companyId, url }
   },

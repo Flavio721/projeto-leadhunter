@@ -10,6 +10,7 @@ import CompanyDetailsPage from './pages/Companies/CompanyDetailsPage'
 import AuditsPage from './pages/Audits/AuditsPage'
 import CrmPage from './pages/CRM/CrmPage'
 import SettingsPage from './pages/Settings/SettingsPage'
+import FoldersPage from './pages/Folders/FoldersPage'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/import-pdf" element={<PdfImportPage />} />
           <Route path="/companies" element={<CompaniesPage />} />
+          <Route path="/folders" element={<FoldersPage />} />
           <Route path="/companies/:id" element={<CompanyDetailsPage />} />
           <Route path="/audits" element={<AuditsPage />} />
           <Route path="/crm" element={<CrmPage />} />

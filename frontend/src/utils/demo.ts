@@ -1,11 +1,11 @@
 // DADOS DE DEMONSTRAÇÃO — ativos apenas com VITE_USE_DEMO=true. Nunca usar em produção.
-import type { Activity, Audit, AuditFilters, Company, CompanyFilters, ContactInput, DashboardData, DealStatus, OpportunityLevel, Paginated, SiteStatus } from '../types/domain'
+import type { Activity, Audit, AuditFilters, Company, CompanyFilters, CompanyFolder, ContactInput, DashboardData, DealStatus, OpportunityLevel, Paginated, SiteStatus } from '../types/domain'
 
 export const isDemo = import.meta.env.VITE_USE_DEMO === 'true'
 const segs = ['Restaurante', 'Clínica odontológica', 'Escritório de advocacia', 'Academia', 'Pet shop', 'Oficina mecânica', 'Imobiliária', 'Salão de beleza']
 const names = ['Aurora', 'Horizonte', 'Vitória', 'Central', 'Prime', 'Bela Vista', 'Nova Era', 'Ponto Certo']
 const places: [string, string][] = [['São José dos Campos', 'SP'], ['Campinas', 'SP'], ['Curitiba', 'PR'], ['Belo Horizonte', 'MG'], ['Rio de Janeiro', 'RJ'], ['Porto Alegre', 'RS'], ['Salvador', 'BA'], ['Goiânia', 'GO']]
-const stat: DealStatus[] = ['new', 'qualified', 'contacted', 'negotiation', 'won', 'discarded']
+const stat: DealStatus[] = ['new', 'first_contact', 'responded', 'meeting', 'proposal', 'negotiation', 'won', 'discarded']
 const problems = ['Sem certificado HTTPS válido', 'Imagens sem otimização', 'Sem meta description', 'Layout não responsivo', 'Tempo de carregamento alto']
 
 function make(i: number): Company {
@@ -17,7 +17,7 @@ function make(i: number): Company {
   const siteStatus: SiteStatus = !hasSite ? 'none' : i % 7 === 0 ? 'offline' : performance !== undefined && performance < 60 ? 'slow' : 'ok'
   const score = !hasSite ? 90 - (i % 10) : siteStatus === 'offline' ? 80 : performance !== undefined ? 100 - performance : 50
   const level: OpportunityLevel = score >= 75 ? 'high' : score >= 50 ? 'medium' : 'low'
-  const crmStatus = stat[i % 6]
+  const crmStatus = stat[i % stat.length]
   const date = '2026-11-' + String(10 + (i % 18)).padStart(2, '0')
   return {
     id: String(i + 1), name: `${segs[i % 8]} ${names[(i * 5) % 8]}`, segment: segs[i % 8], city, state,
@@ -30,11 +30,12 @@ function make(i: number): Company {
     justifications: [!hasSite ? 'Empresa sem site próprio' : siteStatus === 'offline' ? 'Site fora do ar' : 'Desempenho abaixo do ideal'],
     suggestions: [!hasSite ? 'Criar site institucional' : 'Reformular o site com foco em performance e SEO'],
     crmStatus, estimatedValue: i % 6 > 1 ? 1500 + (i % 5) * 1000 : undefined,
-    nextActivity: crmStatus === 'contacted' || crmStatus === 'negotiation' ? '2026-12-10' : undefined,
+    nextActivity: crmStatus === 'first_contact' || crmStatus === 'negotiation' ? '2026-12-10' : undefined,
     notes: '', contacts: i % 6 > 1 ? [{ id: `c${i}`, channel: 'phone', date, summary: 'Primeiro contato (demo)' }] : [],
   }
 }
 let companies: Company[] = Array.from({ length: 40 }, (_, i) => make(i))
+let folders: CompanyFolder[] = []
 const mkAudit = (c: Company, n: number, date: string, d: number): Audit => ({
   id: `a${c.id}-${n}`, companyId: c.id, companyName: c.name, url: c.website ?? '', date, status: 'completed',
   performance: Math.min(100, (c.performance ?? 50) + d), accessibility: 60 + ((Number(c.id) * 7) % 35),
@@ -48,11 +49,18 @@ const eq = (a: string, b?: string) => !b || a.toLowerCase().includes(b.toLowerCa
 export const demo = {
   companies: (f: CompanyFilters): Promise<Paginated<Company>> => {
     const list = companies.filter((c) => eq(c.name, f.name) && (!f.state || c.state === f.state) && eq(c.city, f.city) && eq(c.segment, f.segment)
-      && (!f.hasSite || (f.hasSite === 'yes') === !!c.website) && (!f.analyzed || (f.analyzed === 'yes') === c.analyzed) && (!f.level || c.opportunityLevel === f.level))
+      && (!f.hasSite || (f.hasSite === 'yes') === !!c.website) && (!f.analyzed || (f.analyzed === 'yes') === c.analyzed) && (!f.level || c.opportunityLevel === f.level) && (!f.folderId || c.folderId === f.folderId))
     return wait({ items: list.slice((f.page - 1) * f.pageSize, f.page * f.pageSize), total: list.length, page: f.page, pageSize: f.pageSize })
   },
   company: (id: string) => { const c = companies.find((x) => x.id === id); return c ? wait(c) : Promise.reject(new Error('Empresa não encontrada.')) },
   patch: (id: string, p: Partial<Company>) => { companies = companies.map((c) => (c.id === id ? { ...c, ...p } : c)); return wait(companies.find((c) => c.id === id)!) },
+  folders: () => wait(folders.map((f) => ({ ...f, companyCount: companies.filter((c) => c.folderId === f.id).length }))),
+  saveFolder: (input: { id?: string; name: string; description?: string }) => {
+    const folder = { id: input.id ?? `folder-${Date.now()}`, name: input.name, description: input.description || null }
+    folders = input.id ? folders.map((f) => f.id === input.id ? folder : f) : [...folders, folder]
+    return wait(folder)
+  },
+  deleteFolder: (id: string) => { folders = folders.filter((f) => f.id !== id); companies = companies.map((c) => c.folderId === id ? { ...c, folderId: null } : c); return wait(undefined) },
   remove: (id: string) => { companies = companies.filter((c) => c.id !== id); return wait(undefined) },
   addContact: (i: ContactInput) => {
     companies = companies.map((c) => c.id === i.companyId ? { ...c, nextActivity: i.nextActivity || c.nextActivity, contacts: [{ id: `n${Date.now()}`, channel: i.channel, date: new Date().toISOString(), summary: i.summary }, ...c.contacts] } : c)
@@ -74,11 +82,11 @@ export const demo = {
     const count = (k: 'segment' | 'state') => Object.entries(companies.reduce<Record<string, number>>((a, c) => ({ ...a, [c[k]]: (a[c[k]] ?? 0) + 1 }), {})).map(([name, value]) => ({ name, value }))
     const act: Activity[] = [{ id: '1', text: 'Auditoria concluída (demo)', date: '2026-12-02' }, { id: '2', text: 'Contato registrado (demo)', date: '2026-12-01' }, { id: '3', text: 'Importação de 38 empresas (demo)', date: '2026-11-20' }]
     return wait({
-      metrics: { total: companies.length, noSite: companies.filter((c) => !c.website).length, analyzed: companies.filter((c) => c.analyzed).length, highPriority: companies.filter((c) => c.opportunityLevel === 'high').length, contacted: n('contacted') + n('negotiation') + n('won'), negotiating: n('negotiation'), won: n('won') },
+      metrics: { total: companies.length, noSite: companies.filter((c) => !c.website).length, analyzed: companies.filter((c) => c.analyzed).length, highPriority: companies.filter((c) => c.opportunityLevel === 'high').length, contacted: n('first_contact') + n('responded') + n('meeting') + n('proposal') + n('negotiation') + n('won'), negotiating: n('negotiation'), won: n('won') },
       foundByPeriod: ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'].map((label, i) => ({ label, value: [12, 18, 9, 22, 38, 6][i] })),
       bySegment: count('segment'), byState: count('state'),
       dealsEvolution: ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'].map((label, i) => ({ label, negotiation: [1, 2, 2, 4, 5, n('negotiation')][i], won: [0, 0, 1, 1, 2, n('won')][i] })),
-      conversion: [{ stage: 'Novo', value: companies.length }, { stage: 'Qualificado', value: companies.length - n('new') }, { stage: 'Contatado', value: n('contacted') + n('negotiation') + n('won') }, { stage: 'Negociação', value: n('negotiation') + n('won') }, { stage: 'Conquistado', value: n('won') }],
+      conversion: [{ stage: 'Novo', value: companies.length }, { stage: 'Primeira mensagem', value: n('first_contact') }, { stage: 'Respondeu', value: n('responded') }, { stage: 'Proposta enviada', value: n('proposal') }, { stage: 'Venda concluída', value: n('won') }],
       activities: act,
     })
   },
