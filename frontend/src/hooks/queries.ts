@@ -18,7 +18,7 @@ function useInvalidate() {
 }
 export function useImportPdf() {
   const inv = useInvalidate()
-  return useMutation({ mutationFn: (file: File) => companyService.importPdf(file), onSuccess: inv })
+  return useMutation({ mutationFn: (input: { file: File; folderId?: string }) => companyService.importPdf(input.file, input.folderId), onSuccess: inv })
 }
 export function useRunAudit() {
   const inv = useInvalidate()

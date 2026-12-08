@@ -63,7 +63,7 @@ function paginate(items: Company[], filters: CompanyFilters): Paginated<Company>
     (!filters.hasSite || company.hasWebsite === (filters.hasSite === 'yes')) &&
     (!filters.analyzed || (filters.analyzed === 'yes') === company.analyzed) &&
     (!filters.level || company.opportunityLevel === filters.level) &&
-    (!filters.folderId || company.folderId === filters.folderId),
+    (!filters.folderId || (filters.folderId === '__unassigned__' ? !company.folderId : company.folderId === filters.folderId)),
   )
   const page = Math.max(1, filters.page)
   const pageSize = Math.max(1, filters.pageSize)
@@ -82,10 +82,11 @@ export const companyService = {
     const { data } = await api.get<ApiCompany>(API_ROUTES.companies.detail(id))
     return toCompany(data)
   },
-  async importPdf(file: File): Promise<PdfImportResult> {
+  async importPdf(file: File, folderId?: string): Promise<PdfImportResult> {
     if (isDemo) throw new Error('A importação de PDF exige o modo real. Configure VITE_USE_DEMO=false no frontend.');
     const body = new FormData()
     body.append('file', file)
+    if (folderId) body.append('folderId', folderId)
     return (await api.post<PdfImportResult>(API_ROUTES.companies.importPdf, body)).data
   },
   // ⚠ Rota fora do contrato inicial — ajuste em config/apiRoutes.ts

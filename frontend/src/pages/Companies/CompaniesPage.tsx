@@ -40,7 +40,7 @@ export default function CompaniesPage() {
         <FilterDropdown label="Possui site" value={f.hasSite ?? ''} onChange={(v) => set({ hasSite: v as CompanyFilters['hasSite'] })} options={yn} />
         <FilterDropdown label="Analisada" value={f.analyzed ?? ''} onChange={(v) => set({ analyzed: v as CompanyFilters['analyzed'] })} options={yn} />
         <FilterDropdown label="Nível de oportunidade" value={f.level ?? ''} onChange={(v) => set({ level: v as CompanyFilters['level'] })} options={[{ value: 'high', label: 'Alta' }, { value: 'medium', label: 'Média' }, { value: 'low', label: 'Baixa' }]} />
-        <FilterDropdown label="Pasta" value={f.folderId ?? ''} onChange={(v) => set({ folderId: v || undefined })} options={(folders.data ?? []).map((folder) => ({ value: folder.id, label: folder.name }))} />
+        <FilterDropdown label="Pasta" value={f.folderId ?? ''} onChange={(v) => set({ folderId: v || undefined })} options={[{ value: '__unassigned__', label: 'Sem pasta' }, ...(folders.data ?? []).map((folder) => ({ value: folder.id, label: folder.name }))]} />
       </div>
       <QueryBoundary query={q}>
         {(d) => d.items.length === 0 ? <EmptyState title="Nenhuma empresa encontrada" description="Ajuste os filtros ou importe uma lista em PDF." /> : (

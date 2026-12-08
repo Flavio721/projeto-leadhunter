@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LayoutGrid, Table2 } from 'lucide-react'
-import { useAddContact, useCompanies, useMoveDeal } from '../../hooks/queries'
+import { useAddContact, useCompanies, useFolders, useMoveDeal } from '../../hooks/queries'
 import { getErrorMessage } from '../../services/api'
 import type { Company, DealStatus } from '../../types/domain'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -13,7 +13,9 @@ import { ContactForm } from '../../components/crm/ContactForm'
 import { btnGhost, channelLabels, formatBRL, formatDate } from '../../utils/format'
 
 export default function CrmPage() {
-  const q = useCompanies({ page: 1, pageSize: 200 })
+  const [folderId, setFolderId] = useState('')
+  const folders = useFolders()
+  const q = useCompanies({ page: 1, pageSize: 200, folderId: folderId || undefined })
   const move = useMoveDeal(), add = useAddContact()
   const [view, setView] = useState<'kanban' | 'table'>('kanban')
   const [selId, setSelId] = useState<string | null>(null)
@@ -21,9 +23,14 @@ export default function CrmPage() {
     <>
       <PageHeader title="CRM" description="Acompanhe as oportunidades comerciais." actions={
         <div className="flex gap-2">
+          <select aria-label="Filtrar CRM por pasta" value={folderId} onChange={(e) => { setFolderId(e.target.value); setSelId(null) }} className="max-w-52 rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+            <option value="">Todas as pastas</option><option value="__unassigned__">Sem pasta</option>
+            {(folders.data ?? []).map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}
+          </select>
           <button className={btnGhost} aria-pressed={view === 'kanban'} onClick={() => setView('kanban')}><LayoutGrid size={14} />Kanban</button>
           <button className={btnGhost} aria-pressed={view === 'table'} onClick={() => setView('table')}><Table2 size={14} />Tabela</button>
         </div>} />
+      {folders.isError && <p role="alert" className="mb-3 text-sm text-danger">Não foi possível carregar as pastas para filtrar o CRM.</p>}
       {move.isError && <p role="alert" className="mb-3 text-sm text-danger">{getErrorMessage(move.error)}</p>}
       <QueryBoundary query={q}>
         {(d) => {

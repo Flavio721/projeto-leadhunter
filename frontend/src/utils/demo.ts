@@ -49,7 +49,7 @@ const eq = (a: string, b?: string) => !b || a.toLowerCase().includes(b.toLowerCa
 export const demo = {
   companies: (f: CompanyFilters): Promise<Paginated<Company>> => {
     const list = companies.filter((c) => eq(c.name, f.name) && (!f.state || c.state === f.state) && eq(c.city, f.city) && eq(c.segment, f.segment)
-      && (!f.hasSite || (f.hasSite === 'yes') === !!c.website) && (!f.analyzed || (f.analyzed === 'yes') === c.analyzed) && (!f.level || c.opportunityLevel === f.level) && (!f.folderId || c.folderId === f.folderId))
+      && (!f.hasSite || (f.hasSite === 'yes') === !!c.website) && (!f.analyzed || (f.analyzed === 'yes') === c.analyzed) && (!f.level || c.opportunityLevel === f.level) && (!f.folderId || (f.folderId === '__unassigned__' ? !c.folderId : c.folderId === f.folderId)))
     return wait({ items: list.slice((f.page - 1) * f.pageSize, f.page * f.pageSize), total: list.length, page: f.page, pageSize: f.pageSize })
   },
   company: (id: string) => { const c = companies.find((x) => x.id === id); return c ? wait(c) : Promise.reject(new Error('Empresa não encontrada.')) },

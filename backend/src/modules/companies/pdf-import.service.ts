@@ -227,7 +227,10 @@ async function parsePdf(buffer: Buffer): Promise<{ document: PdfDocument; text: 
   }
 }
 
-export async function importPdf(buffer: Buffer) {
+export async function importPdf(buffer: Buffer, folderId?: string) {
+  if (folderId && !await prisma.companyFolder.findUnique({ where: { id: folderId }, select: { id: true } })) {
+    throw new AppError("A pasta selecionada não existe.", 404);
+  }
   const { document, text } = await parsePdf(buffer);
   const companies = dedupe(tableRows(document));
   const matched = companies.length ? companies : dedupe(labelledRows(text.replace(/\r/g, "\n")));
@@ -256,6 +259,7 @@ export async function importPdf(buffer: Buffer) {
       state: company.state,
       notes: company.notes,
       hasWebsite: company.hasWebsite,
+      folderId,
     })),
     skipDuplicates: true,
   });

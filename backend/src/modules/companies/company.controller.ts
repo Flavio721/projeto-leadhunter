@@ -13,7 +13,8 @@ export const companyController = {
   },
   importPdf: async (req: Request, res: Response) => {
     if (!req.file) throw new AppError("Envie um arquivo PDF para importar.", 400);
-    const result = await importPdf(req.file.buffer);
+    const folderId = typeof req.body?.folderId === "string" && req.body.folderId ? req.body.folderId : undefined;
+    const result = await importPdf(req.file.buffer, folderId);
     return res.status(201).json(result);
   },
   create: async (req: Request, res: Response) => res.status(201).json(await companyService.create(req.body)),
